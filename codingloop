@@ -1,0 +1,26 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * CodingLoop CLI. Run "codingloop help" for the commands.
+ */
+if (PHP_VERSION_ID < 80200) {
+    fwrite(STDERR, "codingloop needs PHP 8.2 or newer.\n");
+    exit(1);
+}
+
+require __DIR__.'/src/autoload.php';
+
+use CodingLoop\Cli\Application;
+use CodingLoop\Cli\Http\CurlClient;
+
+$application = new Application(
+    new CurlClient(),
+    getenv(),
+    STDOUT,
+    STDERR,
+    STDIN,
+    (string) getcwd(),
+);
+
+exit($application->run(array_slice($argv, 1)));
