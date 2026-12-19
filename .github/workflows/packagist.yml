@@ -1,0 +1,39 @@
+name: Update Packagist
+
+# Tells Packagist to re-read this repository after every push to main and
+# every tag, so a new v* tag is installable with Composer within a minute.
+# Needs the PACKAGIST_API_TOKEN repository secret (packagist.org, Profile,
+# Show API Token).
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: packagist
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update Packagist
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Ask Packagist to update codingloop/cli
+        env:
+          PACKAGIST_USERNAME: sanampatel
+          PACKAGIST_API_TOKEN: ${{ secrets.PACKAGIST_API_TOKEN }}
+        run: |
+          if [ -z "$PACKAGIST_API_TOKEN" ]; then
+            echo "::error::Add the PACKAGIST_API_TOKEN repository secret first."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --retry 3 \
+            -X POST -H 'content-type: application/json' \
+            "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME}&apiToken=${PACKAGIST_API_TOKEN}" \
+            -d '{"repository":{"url":"https://packagist.org/packages/codingloop/cli"}}'
